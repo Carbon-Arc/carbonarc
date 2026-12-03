@@ -4,7 +4,7 @@ from carbonarc.block import BlockAPIClient
 from carbonarc.catalog import CatalogAPIClient
 from carbonarc.data import DataAPIClient
 from carbonarc.docs import DocsAPIClient
-from carbonarc.explorer import FLIGHT_TIMEOUT_SECONDS, ExplorerAPIClient
+from carbonarc.explorer import FLIGHT_LOCATION, FLIGHT_TIMEOUT_SECONDS, ExplorerAPIClient
 from carbonarc.client import PlatformAPIClient
 from carbonarc.ontology import OntologyAPIClient
 from carbonarc.prisms import PrismAPIClient
@@ -22,7 +22,7 @@ class CarbonArcClient:
         host: str = "https://api.carbonarc.co",
         cams_host: str = "https://app.carbonarc.co",
         version: str = "v2",
-        flight_location: Optional[str] = None,
+        flight_location: Optional[str] = FLIGHT_LOCATION,
         flight_timeout_seconds: Optional[float] = FLIGHT_TIMEOUT_SECONDS,
     ):
         """
@@ -40,9 +40,11 @@ class CarbonArcClient:
                 :class:`BlockAPIClient`. The two backends live on separate
                 hostnames in every environment (prod, stage, dev, local).
             version (str): The data-API version to use.
-            flight_location (str): Address of the Arrow Flight server, e.g.
-                ``grpc+tls://<host>:443``. Needed only for
-                ``explorer.get_framework_data(data_type="arrow" | "polars")``.
+            flight_location (str): Address of the Arrow Flight server, used
+                only by ``explorer.get_framework_data(data_type="arrow" |
+                "polars")``. Defaults to prod's
+                (``grpc+tls://api-flight.carbonarc.co:443``); pass your
+                environment's when ``host`` isn't prod.
             flight_timeout_seconds (float): Deadline for each Flight call,
                 including the whole data stream (default 900). None waits
                 indefinitely.

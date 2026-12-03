@@ -32,6 +32,9 @@ _FLIGHT_RETRY_BASE_SECONDS = 2.0
 # Deadline per Flight call (DoGet covers the whole stream). Generous on
 # purpose: the server can queue a pull for up to 180s before the query runs.
 FLIGHT_TIMEOUT_SECONDS = 900.0
+# Prod's Flight server, the counterpart of the default host. A client pointed
+# at another environment's host has to pass that environment's Flight address.
+FLIGHT_LOCATION = "grpc+tls://api-flight.carbonarc.co:443"
 
 
 def _sent_by_flight_server(error: Exception) -> bool:
@@ -50,7 +53,7 @@ class ExplorerAPIClient(BaseAPIClient):
         token: str,
         host: str = "https://api.carbonarc.co",
         version: str = "v2",
-        flight_location: Optional[str] = None,
+        flight_location: Optional[str] = FLIGHT_LOCATION,
         flight_timeout_seconds: Optional[float] = FLIGHT_TIMEOUT_SECONDS,
     ):
         """
@@ -60,9 +63,9 @@ class ExplorerAPIClient(BaseAPIClient):
             token: Authentication token for requests.
             host: Base URL of the Carbon Arc API.
             version: API version to use.
-            flight_location: Address of the Arrow Flight server, e.g.
-                ``grpc+tls://<host>:443``. Needed only for
-                ``get_framework_data(data_type="arrow" | "polars")``.
+            flight_location: Address of the Arrow Flight server, used only by
+                ``get_framework_data(data_type="arrow" | "polars")``. Defaults
+                to prod's; pass your environment's when ``host`` isn't prod.
             flight_timeout_seconds: Deadline for each Flight call, including
                 the whole data stream. None waits indefinitely.
         """
@@ -468,8 +471,8 @@ class ExplorerAPIClient(BaseAPIClient):
             page: Page number (default 1).
             size: Number of items per page (default 100).
             data_type: Data type to retrieve ("dataframe" or "timeseries"
-                over HTTP; "arrow" or "polars" over Arrow Flight, which
-                needs ``flight_location`` and ``pip install
+                over HTTP; "arrow" or "polars" over Arrow Flight at
+                ``flight_location``, which needs ``pip install
                 'carbonarc[arrow]'`` or ``'carbonarc[polars]'``).
             on_progress: Optional callback invoked with the live job
                 envelope while this request is queued behind other

@@ -8,6 +8,7 @@ import pytest
 from pyarrow import flight
 
 from carbonarc import CarbonArcClient
+from carbonarc.explorer import ExplorerAPIClient
 from carbonarc.utils.exceptions import (
     AuthenticationError,
     CarbonArcException,
@@ -176,8 +177,15 @@ def test_slow_stream_stops_at_the_timeout():
             )
 
 
+def test_arrow_pulls_go_to_prod_flight_by_default():
+    prod = "grpc+tls://api-flight.carbonarc.co:443"
+
+    assert CarbonArcClient(token="test-token").explorer.flight_location == prod
+    assert ExplorerAPIClient(token="test-token").flight_location == prod
+
+
 def test_arrow_without_flight_location_says_what_to_set():
-    client = CarbonArcClient(token="test-token")
+    client = CarbonArcClient(token="test-token", flight_location=None)
 
     with pytest.raises(InvalidConfigurationError, match="flight_location"):
         client.explorer.get_framework_data(FRAMEWORK_ID, data_type="arrow")

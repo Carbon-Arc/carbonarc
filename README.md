@@ -49,11 +49,13 @@ pip install 'carbonarc[arrow]'    # or 'carbonarc[polars]'
 ```
 
 ```python
-client = CarbonArcClient(token="<token>", flight_location="grpc+tls://<flight host>:443")
+client = CarbonArcClient(token="<token>")
 
 table = client.explorer.get_framework_data(framework_id, data_type="arrow")
 frame = client.explorer.get_framework_data(framework_id, data_type="polars")
 ```
+
+Pulls go to prod's Flight server, `grpc+tls://api-flight.carbonarc.co:443`, the counterpart of the default `host`. If you point `host` at another environment, pass that environment's Flight server too: `CarbonArcClient(token="<token>", host="<api url>", flight_location="grpc+tls://<flight host>:443")`.
 
 An invalid token raises `AuthenticationError`, a framework you haven't bought `ForbiddenError`, and data that changed upstream since you bought it `CarbonArcException`. Each call stops after 15 minutes by default; pass `flight_timeout_seconds` to change it.
 
