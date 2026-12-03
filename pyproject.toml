@@ -1,0 +1,47 @@
+[tool.poetry]
+name = "carbonarc"
+version = "1.2.0"
+description = "Carbon Arc - Python Package"
+authors = ["Carbon Arc <support@carbonarc.co>"]
+readme = "README.md"
+packages = [{include = "carbonarc", from = "src"}, {include = "carbonarc_cli", from = "src"}]
+license = "MIT License"
+repository = "https://github.com/Carbon-Arc/carbonarc.git"
+python = "^3.9"
+
+[tool.poetry.dependencies]
+requests = "^2.31.0"
+pandas = "^2.2.3"
+beautifulsoup4 = "^4.12.2"
+Click = "^8.1.7"
+pyarrow = { version = ">=14.0", optional = true }
+polars = { version = ">=0.20", optional = true }
+
+# Arrow Flight pulls (get_framework_data data_type="arrow" / "polars") are
+# optional, so the base install stays free of pyarrow (~40 MB) and of any
+# pyarrow pin a user already has.
+[tool.poetry.extras]
+arrow = ["pyarrow"]
+polars = ["pyarrow", "polars"]
+
+[tool.poetry.scripts]
+carbonarc = "carbonarc_cli.cli:cli"
+
+[tool.setuptools.package-data]
+carbonarc = ["carbonarc/*"]
+carbonarc_cli = ["carbonarc_cli/*"]
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.0"
+pytest-mock = "^3.11.1"
+black = "^23.7.0"
+isort = "^5.12.0"
+mypy = "^1.5.0"
+types-requests = "^2.31.0"
+# The Flight tests import both; the extras alone leave them out of a dev install.
+pyarrow = ">=14.0"
+polars = ">=0.20"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
